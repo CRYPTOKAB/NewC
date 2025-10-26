@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Variables to mimic your original dark theme */
+        :root {
+            --bg: #0f1220; 
+            --panel: #171a2b; 
+            --accent: #6e8bff; 
+            --accent-2: #4ee1a0; 
+            --text: #e8ebff; 
+            --muted: #a6acd1; 
+            --danger: #ff6b6b; 
+        }
+
+        /* Applying the deep space background gradient */
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(1200px 800px at 70% -10%, #1a1f3b 0%, #0b0e1a 60%); 
+            font-family: 'Inter', ui-sans-serif, system-ui;
+        }
+
+        /* Custom display styling */
+        #expr {
+            background: transparent; 
+            border: none; 
+            color: var(--text); 
+            font-size: 1.75rem; /* 28px */
+            padding: 8px 6px; 
+            outline: none; 
+            width: 100%;
+        }
+        
+        #result {
+            color: var(--muted);
+            font-size: 0.875rem; /* 14px */
+            min-height: 22px;
+            white-space: pre-wrap; /* Allows multi-line explanation text */
+            text-align: right; /* Default alignment is right for results */
+        }
+
+        /* Custom button styling overrides for the dark theme look */
+        .btn-base {
+            cursor: pointer;
+            border: none;
+            border-radius: 0.875rem; /* 14px */
+            padding: 0.75rem 0; /* 12px 0 */
+            font-size: 1rem;
+            color: var(--text);
+            transition: all 0.1s;
+            box-shadow: 0 4px #0c0e18; /* Darker shadow */
+            background-color: #2b3047; /* Default number color */
+        }
+        .btn-base:active {
+            box-shadow: 0 2px #0c0e18;
+            transform: translateY(2px);
+        }
+
+        /* Operator styling */
+        .btn-op {
+            background-color: #3b4260;
+            color: var(--accent-2); /* Green text */
+            box-shadow: 0 4px #262b40;
+        }
+        .btn-op:active {
+            box-shadow: 0 2px #262b40;
+        }
+
+        /* Danger/Clear styling */
+        .btn-danger {
+            background-color: #492a34;
+            color: var(--danger); /* Red text */
+            box-shadow: 0 4px #331e24;
+        }
+        .btn-danger:active {
+            box-shadow: 0 2px #331e24;
+        }
+        
+        /* Equals styling */
+        .btn-equals {
+            background-color: var(--accent);
+            color: white;
+            box-shadow: 0 4px #3c54a8;
+        }
+        .btn-equals:active {
+            box-shadow: 0 2px #3c54a8;
+        }
+
+        /* Custom grid structure for 4-column layout */
+        .keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        /* Specific style for the Explanation button */
+        #explainBtn {
+            background-color: #8c52ff; /* A unique color for the AI feature */
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px #5a35a8;
+        }
+        #explainBtn:active {
+            box-shadow: 0 2px #5a35a8;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-6">
+    <div class="app w-full max-w-sm">
+        <div class="p-4 rounded-xl border border-[#242a45] bg-[#12162a] shadow-2xl">
+            <!-- Display Panel -->
+            <div class="display bg-[var(--panel)] rounded-xl p-3 shadow-inner shadow-gray-900/50 mb-4">
+                <!-- Expression Input -->
+                <input type="text" id="expr" value="" placeholder="Enter expression..." autofocus class="text-right">
+                <!-- Result/Explanation Output -->
+                <div class="result" id="result">= 0</div>
+            </div>
+            
+            <!-- Keys Grid -->
+            <div class="keys">
+                <!-- ROW 1: AC, DEL, (, ) -->
+                <button class="btn-base btn-danger" data-action="clear">AC</button>
+                <button class="btn-base btn-danger" data-action="del">DEL</button>
+                <button class="btn-base btn-op" data-insert="(">(</button>
+                <button class="btn-base btn-op" data-insert=")">)</button>
+                
+                <!-- ROW 2: sin, 7, 8, 9 -->
+                <button class="btn-base btn-op" data-func="sin(" title="Sine function">sin</button>
+                <button class="btn-base" data-insert="7">7</button>
+                <button class="btn-base" data-insert="8">8</button>
+                <button class="btn-base" data-insert="9">9</button>
+                
+                <!-- ROW 3: cos, 4, 5, 6 -->
+                <button class="btn-base btn-op" data-func="cos(" title="Cosine function">cos</button>
+                <button class="btn-base" data-insert="4">4</button>
+                <button class="btn-base" data-insert="5">5</button>
+                <button class="btn-base" data-insert="6">6</button>
+                
+                <!-- ROW 4: tan, 1, 2, 3 -->
+                <button class="btn-base btn-op" data-func="tan(" title="Tangent function">tan</button>
+                <button class="btn-base" data-insert="1">1</button>
+                <button class="btn-base" data-insert="2">2</button>
+                <button class="btn-base" data-insert="3">3</button>
+
+                <!-- ROW 5: Division, Multiplication, Subtraction, Addition -->
+                <button class="btn-base btn-op" data-insert="/" title="Divide">÷</button>
+                <button class="btn-base btn-op" data-insert="*" title="Multiply">×</button>
+                <button class="btn-base btn-op" data-insert="-" title="Subtract">−</button>
+                <button class="btn-base btn-op" data-insert="+" title="Add">+</button>
+
+                <!-- ROW 6: Pi, Zero, Decimal, Modulo -->
+                <button class="btn-base btn-op" data-insert="pi" title="Pi constant">π</button>
+                <button class="btn-base" data-insert="0">0</button>
+                <button class="btn-base" data-insert=".">.</button>
+                <button class="btn-base btn-op" data-insert="%" title="Modulo">%</button>
+                
+                <!-- ROW 7: EQUALS (3 cols) and EXPLAIN (1 col) -->
+                <button class="btn-base btn-equals col-span-3 text-right pr-4" id="equals" title="Calculate">=</button>
+                <button class="btn-base" id="explainBtn" title="Explain the calculation using AI">✨</button>
+            </div>
+        </div>
+        <div class="foot text-center text-xs text-[var(--muted)] mt-4">
+            Scientific Calculator with Gemini Tutor (GitHub Pages Ready)
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const $expr = document.getElementById("expr"); 
+            const $result = document.getElementById("result"); 
+            const $equals = document.getElementById("equals"); 
+            const $explainBtn = document.getElementById("explainBtn"); 
+
+            // --- API Configuration ---
+            const MATH_API = "https://api.mathjs.org/v4/"; 
+            const apiKey = ""; // Canvas environment handles this
+            const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            // -------------------------
+
+            // Utility for exponential backoff during API calls
+            async function fetchWithRetry(url, options, maxRetries = 3) {
+                for (let i = 0; i < maxRetries; i++) {
+                    try {
+                        const response = await fetch(url, options);
+                        if (response.status !== 429) return response; // Success or non-rate limit error
+                        
+                        // Handle rate limit (429) with exponential backoff
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } catch (error) {
+                        if (i === maxRetries - 1) throw error;
+                    }
+                }
+                throw new Error("API request failed after multiple retries.");
+            }
+
+            function insertText(txt) { 
+                const start = $expr.selectionStart; 
+                const end = $expr.selectionEnd; 
+                let before = $expr.value.slice(0, start); 
+                const after  = $expr.value.slice(end); 
+
+                // Logic for implicit multiplication: Insert '*' if needed
+                const lastChar = start > 0 ? $expr.value.slice(start - 1, start) : '';
+                const isMultiplicative = txt.endsWith("(") || txt === 'pi' || txt === 'e';
+                
+                if (isMultiplicative && lastChar.match(/[\d\.a-zA-Z\)]/)) {
+                    txt = "*" + txt;
+                }
+                
+                $expr.value = before + txt + after; 
+                const caret = start + txt.length; 
+                $expr.focus(); 
+                $expr.setSelectionRange(caret, caret); 
+            } 
+
+            function delChar() { 
+                const start = $expr.selectionStart; 
+                const end = $expr.selectionEnd; 
+
+                if (start !== end) { 
+                    // Delete selection
+                    $expr.value = $expr.value.slice(0, start) + $expr.value.slice(end); 
+                    $expr.setSelectionRange(start, start); 
+                } else if (start > 0) { 
+                    // Delete single character before caret
+                    $expr.value = $expr.value.slice(0, start - 1) + $expr.value.slice(start); 
+                    $expr.setSelectionRange(start - 1, start - 1); 
+                } 
+                $expr.focus(); 
+            } 
+
+            async function calculate() { 
+                const expr = $expr.value.trim(); 
+                if (!expr) { $result.textContent = "= 0"; return; } 
+                
+                const url = `${MATH_API}?expr=${encodeURIComponent(expr)}`;
+
+                try { 
+                    $result.textContent = "= Calculating...";
+                    $result.style.textAlign = 'right';
+
+                    const res = await fetchWithRetry(url, { method: "GET" }); 
+
+                    // If the status is not OK (e.g., 400 for bad syntax)
+                    if (!res.ok) {
+                        const errorText = await res.text();
+                        $result.textContent = `= HTTP Error ${res.status}: ${errorText.substring(0, 50)}...`;
+                        return;
+                    }
+
+                    // FIX: Read the successful response as plain text (the result) 
+                    const resultText = await res.text(); 
+                    
+                    if (resultText.startsWith("Error:")) { 
+                        $result.textContent = "= " + resultText; 
+                    } else { 
+                        // Display the clean numerical result
+                        $result.textContent = "= " + resultText; 
+                    } 
+
+                } catch (e) { 
+                    console.error("Calculation Error:", e);
+                    $result.textContent = "= Network Error (Cannot reach math API)"; 
+                } 
+            } 
+
+            // --- GEMINI API FUNCTION: Explain Calculation ---
+            async function explainCalculation() {
+                const expr = $expr.value.trim();
+                if (!expr) {
+                    $result.style.textAlign = 'left';
+                    $result.textContent = "✨ Enter a mathematical expression first, then press '✨'.";
+                    return;
+                }
+
+                $result.style.textAlign = 'left';
+                $result.textContent = "✨ Asking Gemini for an explanation...";
+
+                const systemPrompt = "You are a friendly, patient math tutor. Your task is to briefly explain the provided mathematical expression or concept in simple terms, including the steps and/or real-world application. Keep the explanation concise, using standard mathematical notation (e.g., $\\pi$ instead of 'pi'). Use only simple Markdown for formatting (like bold text) and limit the response to 4 sentences.";
+                const userQuery = `Explain the following mathematical expression: ${expr}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    },
+                };
+
+                try {
+                    const response = await fetchWithRetry(GEMINI_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        $result.textContent = `✨ Error: Gemini API failed with status ${response.status}.`;
+                        console.error('Gemini API Error:', await response.text());
+                        return;
+                    }
+
+                    const result = await response.json();
+                    const explanationText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if (explanationText) {
+                        $result.textContent = explanationText;
+                    } else {
+                        $result.textContent = "✨ Could not generate a clear explanation.";
+                    }
+                    
+                } catch (e) {
+                    console.error("Gemini Explain Error:", e);
+                    $result.textContent = "✨ Network error connecting to the AI tutor.";
+                }
+            }
+            // -----------------------------------------------
+
+
+            // --- Event Listeners ---
+
+            // CRITICAL FIX: Prevents button clicks from stealing focus 
+            document.querySelectorAll(".keys button").forEach(btn => {
+                btn.addEventListener("mousedown", (e) => {
+                    e.preventDefault();
+                });
+            });
+
+            // Insert numbers and constants (0-9, ., pi, %, operators)
+            document.querySelectorAll("button[data-insert]").forEach(btn => { 
+                btn.addEventListener("click", () => insertText(btn.getAttribute("data-insert"))); 
+            }); 
+
+            // Insert functions (sin(, cos(, tan() )
+            document.querySelectorAll("button[data-func]").forEach(btn => { 
+                btn.addEventListener("click", () => insertText(btn.getAttribute("data-func"))); 
+            }); 
+
+            // Clear
+            document.querySelector("button[data-action='clear']").addEventListener("click", () => { 
+                $expr.value = ""; 
+                $result.textContent = "= 0"; 
+                $result.style.textAlign = 'right';
+                $expr.focus(); 
+            }); 
+
+            // Delete
+            document.querySelector("button[data-action='del']").addEventListener("click", delChar); 
+
+            // Equals
+            $equals.addEventListener("click", calculate); 
+
+            // New AI Explain Button
+            $explainBtn.addEventListener("click", explainCalculation);
+
+            // Keyboard: Enter = calculate
+            $expr.addEventListener("keydown", (e) => { 
+                if (e.key === "Enter") { 
+                    e.preventDefault(); 
+                    calculate(); 
+                } 
+            }); 
+
+            // Live preview (debounced) - Only calculate, don't explain
+            $expr.addEventListener("input", () => { 
+                $result.style.textAlign = 'right';
+                clearTimeout($expr._t); 
+                $expr._t = setTimeout(calculate, 250); 
+            }); 
+
+            // Ensure initial focus
+            $expr.focus();
+        });
+    </script>
+</body>
+</html>
